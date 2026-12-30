@@ -20,10 +20,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:Superadmin')->group(function () {
         Route::resource('/user', UserController::class);
+        Route::get('/setting', [SettingController::class, 'index'])->name('setting.index');
+        Route::put('/setting', [SettingController::class, 'update'])->name('setting.update');
     });
-
-    Route::get('/setting', [SettingController::class, 'index'])->name('setting.index');
-    Route::put('/setting', [SettingController::class, 'update'])->name('setting.update');
 
     Route::post('/switch-user', [AuthController::class, 'switchUser'])->name('switch-user');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
