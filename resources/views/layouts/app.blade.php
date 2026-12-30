@@ -170,6 +170,14 @@
                                     <span>Merek</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('category.index') }}"
+                                    class="nav-link-item {{ request()->routeIs('category.*') ? 'active' : '' }}"
+                                    data-nav="Kategori">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                    <span>Kategori</span>
+                                </a>
+                            </li>
                         @endif
                         @if (auth()->user()?->role === 'Superadmin')
                             <li>

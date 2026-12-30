@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
@@ -21,6 +22,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:Superadmin,Admin')->group(function () {
         Route::resource('/brand', BrandController::class);
+        Route::resource('/category', CategoryController::class);
     });
 
     Route::middleware('role:Superadmin')->group(function () {
