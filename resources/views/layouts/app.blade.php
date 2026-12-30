@@ -178,6 +178,14 @@
                                     <span>Kategori</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('supplier.index') }}"
+                                    class="nav-link-item {{ request()->routeIs('supplier.*') ? 'active' : '' }}"
+                                    data-nav="Pemasok">
+                                    <i class="fa-solid fa-truck-field"></i>
+                                    <span>Pemasok</span>
+                                </a>
+                            </li>
                         @endif
                         @if (auth()->user()?->role === 'Superadmin')
                             <li>

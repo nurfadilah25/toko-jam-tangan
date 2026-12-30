@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             BrandSeeder::class,
             CategorySeeder::class,
+            SupplierSeeder::class,
         ]);
     }
 }
