@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD): Aplikasi Toko Jam Tangan
 
-**Versi Dokumen:** 1.0  
+**Versi Dokumen:** 2.0  
 **Tanggal:** 30 Desember 2026  
 **Disusun oleh:** Senior Product Manager & Tech Lead  
 **Target Platform:** Web Application (Laravel 13 + Laravel Nicedash)  
@@ -10,116 +10,119 @@
 ## 1. Ringkasan Eksekutif & Latar Belakang Masalah
 
 ### 1.1 Latar Belakang
-**Toko Jam Tangan** adalah usaha ritel dan layanan purna jual yang melayani penjualan jam tangan berbagai merek serta jasa perbaikan/servis jam tangan. Saat ini, operasional toko masih dilakukan secara manual (pencatatan buku/spreadsheet terpisah), sehingga menimbulkan beberapa kendala utama:
-- **Ketidakakuratan Stok:** Pencatatan stok masuk dari pemasok dan stok keluar dari penjualan sering tidak sinkron, menyebabkan selisih stok atau kehabisan barang tanpa terdeteksi.
-- **Kesulitan Pengelolaan Produk:** Data merek, kategori, harga, dan spesifikasi jam tangan tersebar dan sulit dicari dengan cepat.
-- **Proses Penjualan & Pembayaran Lambat:** Pelanggan tidak dapat melihat katalog dan ketersediaan stok secara mandiri, serta verifikasi pembayaran transfer masih memakan waktu.
-- **Pelacakan Servis Tidak Terstruktur:** Pengajuan servis jam tangan (ganti baterai, servis mesin, ganti kaca/tali, dll.) dan pembaruan status pengerjaannya sulit dipantau oleh staf maupun pelanggan.
+**Toko Jam Tangan** adalah usaha ritel dan layanan purna jual yang melayani penjualan jam tangan berbagai merek serta jasa perbaikan/servis jam tangan secara langsung di toko (*in-store*). Saat ini, operasional toko masih dilakukan secara manual (pencatatan buku/spreadsheet terpisah), sehingga menimbulkan beberapa kendala utama:
+- **Ketidakakuratan Stok:** Pencatatan stok masuk dari pemasok dan stok keluar dari penjualan sering tidak sinkron, menyebabkan selisih stok atau stok minus tanpa terdeteksi.
+- **Kesulitan Pengelolaan Produk:** Data merek, kategori, harga, dan spesifikasi jam tangan tersebar dan sulit dicari dengan cepat oleh petugas toko.
+- **Pencatatan Penjualan & Pembayaran Lambat:** Pencatatan pesanan pelanggan di toko dan pelacakan status pembayaran (tunai maupun transfer) masih manual sehingga rawan tercecer.
+- **Pelacakan Servis Tidak Terstruktur:** Pencatatan pengajuan servis jam tangan (ganti baterai, servis mesin, ganti kaca/tali, dll.) dan pembaruan status pengerjaannya sulit dipantau.
 - **Pelaporan Manual:** Rekapitulasi laporan penjualan dan pembelian dari pemasok membutuhkan waktu lama dan rawan kesalahan hitung.
 
 ### 1.2 Tujuan Produk
-Membangun aplikasi web **Toko Jam Tangan** yang sederhana, terintegrasi, dan mudah digunakan untuk mendigitalisasi alur bisnis utama toko: katalog & penjualan online sederhana, pembelian stok dari pemasok, verifikasi pembayaran transfer, manajemen pengajuan servis, serta laporan penjualan dan pembelian.
+Membangun aplikasi web internal **Toko Jam Tangan** yang sederhana, terintegrasi, dan mudah digunakan oleh pengelola toko untuk mendigitalisasi operasional utama: pengelolaan produk & stok, pembelian stok dari pemasok, pencatatan pesanan di toko, pencatatan pembayaran, pencatatan & pelacakan servis jam tangan, serta laporan penjualan dan pembelian.
 
 ### 1.3 Batasan & Ruang Lingkup (Scope Tugas Kuliah)
-Agar tetap fokus, realistis, dan mudah dipelihara, aplikasi ini dirancang dengan pendekatan pragmatis:
-- **Termasuk dalam ruang lingkup:** Autentikasi & manajemen user (bawaan template), katalog publik/pelanggan, keranjang belanja berbasis **Session**, checkout & unggah bukti transfer, konfirmasi pembayaran oleh admin/staf, manajemen pembelian pemasok (menambah stok otomatis), manajemen pengajuan & status servis, serta laporan penjualan & pembelian (filter periode + cetak/ekspor sederhana).
-- **Di luar ruang lingkup (Out of Scope):** Integrasi payment gateway otomatis (Midtrans/Xendit), integrasi kurir/ongkir API (RajaOngkir), multi-gudang/multi-cabang, akuntansi/jurnal umum, dan notifikasi WhatsApp/Email gateway berbayar.
+Agar tetap fokus, realistis, dan mudah dipelihara, aplikasi ini dirancang sebagai sistem manajemen internal toko dengan pendekatan pragmatis:
+- **Termasuk dalam ruang lingkup:** Autentikasi & manajemen user bawaan template (`Superadmin` dan `Admin`), master data merek/kategori/produk/pemasok, pencatatan pembelian pemasok (menambah stok otomatis), pencatatan pesanan di toko (mengurangi stok otomatis), pencatatan pembayaran (`tunai`/`transfer`), pencatatan & pembaruan status servis, serta laporan penjualan & pembelian (filter periode + cetak sederhana).
+- **Di luar ruang lingkup (Out of Scope):** Portal/registrasi pelanggan, katalog publik online, keranjang belanja berbasis session, checkout mandiri, alamat pengiriman/kurir, unggah bukti transfer & verifikasi pembayaran, payment gateway otomatis, multi-gudang/multi-cabang, dan akuntansi/jurnal umum.
 
 ---
 
 ## 2. Pengguna & Hak Akses (Role & Permissions)
 
-Aplikasi mengadaptasi sistem autentikasi dan role bawaan **Laravel Nicedash** (`users.role`), dengan penyesuaian role untuk kebutuhan Toko Jam Tangan:
+Aplikasi menggunakan **2 role bawaan template Laravel Nicedash** (`users.role` dengan nilai `Superadmin` dan `Admin`):
 
 | Role | Deskripsi | Hak Akses Utama |
 | :--- | :--- | :--- |
-| **Admin** *(termasuk `Superadmin` bawaan template)* | Pemilik atau pengelola utama toko yang memiliki akses penuh terhadap seluruh data dan konfigurasi sistem. | - Manajemen User & Pengaturan Aplikasi (`users`, `settings`)<br>- CRUD Master Data (`brands`, `categories`, `products`, `suppliers`)<br>- Manajemen Pembelian Pemasok (`purchases`)<br>- Verifikasi Pembayaran & Manajemen Pesanan (`orders`, `payments`)<br>- Manajemen Pengajuan Servis (`service_requests`)<br>- Melihat & mencetak Laporan Penjualan dan Pembelian |
-| **Staf Toko** | Karyawan toko yang bertugas menangani operasional harian penjualan, stok masuk, dan servis jam tangan. | - Melihat Katalog & CRUD Produk/Stok (`products`, `brands`, `categories`)<br>- Mencatat Pembelian dari Pemasok (`purchases`, `suppliers`)<br>- Memproses Pesanan & Verifikasi Pembayaran (`orders`, `payments`)<br>- Mengelola & memperbarui status Pengajuan Servis (`service_requests`)<br>- Melihat Laporan Penjualan dan Pembelian |
-| **Pelanggan** | Pembeli dan pengguna jasa servis jam tangan yang telah mendaftar/login ke aplikasi. | - Menjelajahi Katalog Jam berdasarkan merek & kategori<br>- Mengelola Keranjang Belanja (disimpan di Session) & melakukan Checkout (`orders`)<br>- Mengunggah bukti transfer pembayaran (`payments`)<br>- Memantau riwayat & status pesanan pribadi<br>- Mengajukan permohonan servis & memantau status servis pribadi (`service_requests`) |
-
-> **Catatan Teknis Role:** Pada template awal Laravel Nicedash, kolom `users.role` bertipe `enum('Superadmin', 'Admin')`. Untuk mendukung kebutuhan ini, kolom `role` pada tabel `users` diperluas (menggunakan `string` atau `enum`) untuk menampung nilai `Superadmin`, `Admin`, `Staf Toko`, dan `Pelanggan`, serta ditambahkan rute registrasi akun untuk `Pelanggan`.
+| **Superadmin** | Pemilik atau pengelola utama sistem yang memiliki akses penuh terhadap konfigurasi aplikasi, user, dan seluruh operasional toko. | - Manajemen User (`users`) & Pengaturan Aplikasi (`settings`)<br>- CRUD Master Data (`brands`, `categories`, `products`, `suppliers`)<br>- Pencatatan Pembelian Pemasok (`purchases`)<br>- Pencatatan Pesanan di Toko (`orders`) & Pembayaran (`payments`)<br>- Pencatatan & Manajemen Servis (`service_requests`)<br>- Melihat & mencetak Laporan Penjualan dan Pembelian |
+| **Admin** | Petugas/pengelola operasional harian toko yang menangani transaksi penjualan, pembelian stok, servis, dan pelaporan. | - CRUD Master Data (`brands`, `categories`, `products`, `suppliers`)<br>- Pencatatan Pembelian Pemasok (`purchases`)<br>- Pencatatan Pesanan di Toko (`orders`) & Pembayaran (`payments`)<br>- Pencatatan & Manajemen Servis (`service_requests`)<br>- Melihat & mencetak Laporan Penjualan dan Pembelian |
 
 ---
 
 ## 3. Spesifikasi Fungsional (Fitur Utama)
 
-### Fitur 1: Katalog Jam Berdasarkan Merek dan Kategori
-- **Tujuan:** Memudahkan pelanggan dan staf menemukan jam tangan berdasarkan merek (*brand*) dan kategori (*category*).
+### Fitur 1: Daftar & Filter Produk Berdasarkan Merek dan Kategori
+- **Tujuan:** Memudahkan `Superadmin` dan `Admin` mencari dan memeriksa daftar jam tangan beserta ketersediaan stoknya berdasarkan merek (*brand*) dan kategori (*category*).
 - **Kebutuhan Fungsional:**
-  - Menampilkan daftar produk aktif dengan informasi: foto jam, nama produk, merek, kategori, harga (format Rupiah `Rp`), dan status ketersediaan stok.
+  - Menampilkan daftar produk dengan informasi: foto jam, SKU, nama produk, merek, kategori, harga jual (format Rupiah `Rp`), dan jumlah stok tersedia.
   - Filter produk berdasarkan **Merek** (`brands`), **Kategori** (`categories`), dan pencarian kata kunci (nama/SKU).
-  - Halaman detail produk menampilkan deskripsi lengkap, spesifikasi singkat (misal: tipe mesin, diameter, ketahanan air), stok tersedia, dan tombol *Tambah ke Keranjang*.
+  - Halaman/modal detail produk menampilkan deskripsi lengkap, harga beli, harga jual, stok saat ini, dan stok minimum.
 
 ### Fitur 2: Manajemen Produk dan Stok
-- **Tujuan:** Mengelola data master jam tangan, merek, kategori, serta memantau perubahan jumlah stok secara akurat.
+- **Tujuan:** Mengelola data master jam tangan, merek, kategori, serta menjaga keakuratan jumlah stok.
 - **Kebutuhan Fungsional:**
-  - CRUD **Merek (`brands`)**: nama merek, slug, deskripsi/negara asal opsional, status aktif.
+  - CRUD **Merek (`brands`)**: nama merek, slug, deskripsi opsional, status aktif.
   - CRUD **Kategori (`categories`)**: nama kategori (misal: Analog, Digital, Chronograph, Smartwatch, Klasik), slug, deskripsi.
-  - CRUD **Produk (`products`)**: relasi ke `brand_id` dan `category_id`, SKU/kode produk unik, nama jam, deskripsi, harga beli (modal), harga jual, stok saat ini, stok minimum (indikator stok menipis), gambar produk, dan status aktif.
-  - **Aturan Stok:** Stok bertambah otomatis saat transaksi pembelian pemasok (`purchases`) berstatus *Selesai/Diterima*, dan berkurang otomatis saat pesanan pelanggan (`orders`) dibuat/dikonfirmasi (atau dikembalikan jika pesanan dibatalkan).
+  - CRUD **Produk (`products`)**: relasi ke `brand_id` dan `category_id`, SKU unik, nama jam, deskripsi, harga beli, harga jual, stok saat ini, stok minimum (indikator stok menipis), gambar produk, dan status aktif.
+  - **Aturan Stok:** Stok tidak boleh bernilai minus (`>= 0`), bertambah otomatis saat pembelian pemasok berstatus `selesai`, berkurang saat pesanan disimpan, dan kembali satu kali jika pesanan dibatalkan.
+  - **Aturan Penghapusan Master Data:** Merek (`brands`), kategori (`categories`), dan produk (`products`) yang sudah dipakai pada data lain (misalnya produk, item pembelian, atau item pesanan) **tidak boleh dihapus**.
 
 ### Fitur 3: Pembelian Stok dari Pemasok
-- **Tujuan:** Mencatat pengadaan stok jam tangan baru dari pemasok agar riwayat kulakan dan penambahan stok terdokumentasi.
+- **Tujuan:** Mencatat pengadaan stok jam tangan baru dari pemasok agar riwayat kulakan dan penambahan stok terdokumentasi dengan aman.
 - **Kebutuhan Fungsional:**
   - CRUD **Pemasok (`suppliers`)**: nama pemasok/distributor, nama kontak, nomor telepon, email, alamat.
-  - Pencatatan transaksi **Pembelian (`purchases`)**: nomor faktur/pembelian otomatis (misal `PO-YYYYMMDD-XXX`), memilih pemasok, tanggal pembelian, catatan, dan daftar item (`purchase_items`) berisi produk, jumlah (`qty`), dan harga beli satuan.
-  - Perhitungan subtotal per item dan total pembelian otomatis.
-  - Saat pembelian disimpan dengan status `selesai` (diterima), stok masing-masing produk di tabel `products` bertambah sejumlah `qty` yang dibeli.
+  - Pencatatan transaksi **Pembelian (`purchases`)**: nomor pembelian otomatis (misal `PO-YYYYMMDD-XXX`), memilih pemasok, tanggal pembelian, status (`draft`, `selesai`, `dibatalkan`), catatan, dan daftar item (`purchase_items`) berisi produk, jumlah (`qty`), dan harga beli satuan.
+  - Perhitungan subtotal per item dan total pembelian otomatis di server-side.
+  - **Aturan Stok & Kunci Data:** Saat pembelian berstatus `selesai`, stok masing-masing produk bertambah sejumlah `qty` yang dibeli. Pembelian yang sudah berstatus **`selesai` tidak boleh diubah atau dihapus**.
+  - **Aturan Penghapusan Pemasok:** Pemasok (`suppliers`) yang sudah dipakai pada data pembelian (`purchases`) **tidak boleh dihapus**.
 
-### Fitur 4: Pemesanan Jam oleh Pelanggan (Keranjang di Session)
-- **Tujuan:** Memberikan alur belanja yang sederhana dan cepat tanpa perlu tabel keranjang permanen di database.
+### Fitur 4: Pencatatan Pesanan di Toko
+- **Tujuan:** Memungkinkan `Superadmin` / `Admin` mencatat transaksi pemesanan jam tangan pelanggan langsung di toko.
 - **Kebutuhan Fungsional:**
-  - Pelanggan dapat menambahkan produk ke keranjang yang disimpan pada **Laravel Session** (`session('cart')`).
-  - Di halaman keranjang, pelanggan dapat melihat daftar item, mengubah jumlah (`qty`) dengan validasi tidak melebihi stok tersedia, atau menghapus item.
-  - Pada tahap **Checkout**, pelanggan mengisi/memverifikasi alamat pengiriman, nomor telepon penerima, dan catatan pesanan.
-  - Sistem membuat record baru di tabel `orders` (kode pesanan unik misal `ORD-YYYYMMDD-XXX`, status awal `menunggu_pembayaran`) dan `order_items`, mengurangi stok produk (atau mengunci stok), serta mengosongkan session keranjang.
+  - Petugas mencatat pesanan baru pada tabel `orders` dengan mengisi: nama pelanggan (`customer_name`), nomor telepon (`phone`), tanggal pesanan (`order_date`), catatan opsional (`notes`), serta daftar produk yang dibeli (`order_items`).
+  - Sistem menghasilkan kode pesanan unik otomatis (misal `ORD-YYYYMMDD-XXX`), mencatat `user_id` sebagai petugas yang menginput, dan menetapkan **status awal selalu `menunggu_pembayaran`**.
+  - Status pesanan yang tersedia: `menunggu_pembayaran`, `selesai`, dan `dibatalkan`.
+  - **Aturan Pengubahan & Pembatalan Pesanan:** Pesanan **tidak bisa diubah atau dihapus**, hanya bisa dibatalkan (`dibatalkan`) selama **belum ada pembayaran** yang tercatat untuk pesanan tersebut.
+  - **Aturan Stok Pesanan:**
+    - Saat pesanan disimpan (`DB::transaction`), sistem memvalidasi stok mencukupi (`stock >= qty`, **stok tidak boleh minus**) lalu mengurangi `products.stock` sejumlah `qty`.
+    - Jika pesanan diubah statusnya menjadi `dibatalkan`, stok produk dikembalikan **satu kali** (hanya jika status sebelumnya bukan `dibatalkan`; pesanan yang sudah `dibatalkan` tidak dapat memicu pengembalian stok ulang).
 
-### Fitur 5: Pembayaran Pesanan (Unggah Bukti Transfer)
-- **Tujuan:** Memfasilitasi pembayaran manual via transfer bank dengan bukti transfer yang dapat diverifikasi oleh Admin/Staf Toko.
+### Fitur 5: Pencatatan Pembayaran Pesanan
+- **Tujuan:** Mencatat pembayaran pesanan pelanggan yang dilakukan di toko secara tunai maupun transfer.
 - **Kebutuhan Fungsional:**
-  - Pada detail pesanan berstatus `menunggu_pembayaran`, pelanggan melihat instruksi transfer (nomor rekening toko & total tagihan) dan form unggah bukti pembayaran (`payments`).
-  - Pelanggan mengisi metode/bank pengirim, nominal transfer, tanggal transfer, dan mengunggah file gambar bukti transfer (`jpg`, `jpeg`, `png`, `webp`, maks. 2MB).
-  - Status pesanan berubah menjadi `menunggu_verifikasi` (atau status pembayaran `menunggu_verifikasi`).
-  - **Admin / Staf Toko** memeriksa bukti transfer melalui modal detail/halaman verifikasi, lalu memilih **Setujui (Valid)** atau **Tolak** (disertai catatan alasan).
-  - Jika disetujui: status pembayaran menjadi `diterima` dan status pesanan berlanjut ke `diproses` → `dikirim` → `selesai`. Jika ditolak: status pembayaran menjadi `ditolak`, status pesanan kembali ke `menunggu_pembayaran` agar pelanggan dapat mengunggah ulang bukti transfer.
+  - `Superadmin` / `Admin` mencatat pembayaran untuk pesanan (`orders`) ke tabel `payments` dengan data: metode pembayaran (`tunai` atau `transfer`), nominal (`amount`), tanggal pembayaran (`payment_date`), catatan opsional, dan `user_id` petugas yang mencatat.
+  - Sistem menghitung total pembayaran yang masuk untuk pesanan terkait.
+  - **Aturan Pembayaran & Pelunasan:**
+    - Pembayaran hanya dapat dicatat untuk pesanan yang berstatus **`menunggu_pembayaran`**.
+    - Nominal pembayaran (`amount`) **tidak boleh melebihi sisa tagihan** pesanan (`orders.total_amount - total_paid`).
+    - Data pembayaran yang sudah dicatat **tidak bisa diubah atau dihapus**.
+    - Jika total nominal pembayaran sudah **lunas** (`total_paid >= orders.total_amount`), status pesanan pada tabel `orders` otomatis berubah menjadi **`selesai`**.
 
-### Fitur 6: Pengajuan dan Status Servis Jam
-- **Tujuan:** Mencatat permohonan servis jam tangan dari pelanggan dan memantau progres pengerjaannya secara transparan.
+### Fitur 6: Pencatatan dan Status Servis Jam
+- **Tujuan:** Mencatat permohonan servis jam tangan pelanggan yang datang ke toko dan memantau progres pengerjaannya.
 - **Kebutuhan Fungsional:**
-  - Pelanggan dapat mengajukan servis baru melalui form pengajuan (`service_requests`), berisi: merek/tipe jam tangan, keluhan/kerusakan, foto kondisi jam (opsional), dan nomor telepon yang dapat dihubungi.
-  - Sistem menghasilkan nomor tiket servis unik (misal `SRV-YYYYMMDD-XXX`) dengan status awal `diajukan`.
-  - **Admin / Staf Toko** dapat meninjau pengajuan, menentukan estimasi biaya (`estimated_cost`), estimasi selesai, catatan teknisi, serta memperbarui status servis secara bertahap:
-    1. `diajukan` (baru masuk dari pelanggan)
-    2. `diperiksa` (pengecekan kondisi jam & penentuan estimasi biaya)
-    3. `dikerjakan` (sedang dalam proses perbaikan)
-    4. `selesai` (jam siap diambil / telah selesai diperbaiki)
-    5. `diambil` (sudah diserahkan ke pelanggan)
-    6. `dibatalkan` (dibatalkan oleh pelanggan atau toko)
-  - Pelanggan dapat melihat daftar dan status terkini dari seluruh pengajuan servis miliknya.
+  - `Superadmin` / `Admin` mencatat pengajuan servis baru (`service_requests`) berisi: `user_id` (petugas yang mencatat), nama pelanggan (`customer_name`), nomor telepon (`phone`), merek/tipe jam (`watch_brand`), keluhan/kerusakan (`complaint`), foto kondisi jam opsional (`photo`), estimasi biaya (`estimated_cost`), estimasi tanggal selesai (`estimated_completion_date`), dan catatan teknisi (`technician_notes`).
+  - Sistem menghasilkan nomor tiket servis unik otomatis (misal `SRV-YYYYMMDD-XXX`) dengan status awal `diajukan`.
+  - Petugas dapat memperbarui status servis secara bertahap:
+    1. `diajukan`
+    2. `diperiksa`
+    3. `dikerjakan`
+    4. `selesai`
+    5. `diambil`
+    6. `dibatalkan`
 
 ### Fitur 7: Laporan Penjualan dan Pembelian
-- **Tujuan:** Memberikan ringkasan performa transaksi toko untuk pengambilan keputusan dan rekap tugas/administrasi.
+- **Tujuan:** Menyediakan rekapitulasi transaksi penjualan dan pembelian untuk kebutuhan evaluasi toko dan dokumentasi tugas kuliah.
 - **Kebutuhan Fungsional:**
-  - **Laporan Penjualan:** Menampilkan daftar transaksi `orders` (yang telah dibayar/diproses/selesai) dengan filter rentang tanggal (`start_date` – `end_date`) dan status pesanan, serta ringkasan total transaksi dan total omzet penjualan.
-  - **Laporan Pembelian:** Menampilkan daftar transaksi `purchases` dari pemasok dengan filter rentang tanggal dan pemasok, serta ringkasan total transaksi dan total pengeluaran pembelian stok.
-  - **Ringkasan Dashboard:** Menampilkan kartu statistik sederhana (Total Produk, Stok Menipis, Pesanan Perlu Verifikasi, Servis Aktif, Total Penjualan Bulan Ini) menggunakan komponen UI Laravel Nicedash.
-  - Tersedia tombol **Cetak / Print View** berbasis halaman web yang rapi untuk keperluan dokumentasi.
+  - **Laporan Penjualan:** Menampilkan daftar transaksi `orders` (khususnya berstatus `selesai`) dengan filter rentang tanggal (`start_date` – `end_date`) dan status pesanan, beserta ringkasan total transaksi dan total omzet penjualan.
+  - **Laporan Pembelian:** Menampilkan daftar transaksi `purchases` dari pemasok dengan filter rentang tanggal dan pemasok, beserta ringkasan total transaksi dan total pengeluaran pembelian stok.
+  - **Ringkasan Dashboard:** Menampilkan kartu statistik sederhana (Total Produk, Stok Menipis, Pesanan Menunggu Pembayaran, Servis Aktif, Total Penjualan Bulan Ini) menggunakan komponen UI Laravel Nicedash.
+  - Tersedia tombol **Cetak / Print View** berbasis halaman web yang rapi.
 
 ---
 
 ## 4. Ketentuan Teknis & Non-Fungsional
 
 - **Framework:** Laravel 13 (mengikuti struktur dan standar `rule.MD` pada template **Laravel Nicedash**).
-- **Frontend UI:** Blade Templates, Bootstrap 5, DataTables, Parsley.js, Select2, SweetAlert2, FontAwesome, dan Vite (`@tailwindcss/vite` / CSS bawaan template).
+- **Frontend UI:** Blade Templates, Bootstrap 5, DataTables, Parsley.js, Select2, SweetAlert2, FontAwesome, dan Vite.
 - **Database:** SQLite (`database/database.sqlite`).
 - **Lokalisasi & Waktu:**
   - `APP_LOCALE=id`, `APP_FALLBACK_LOCALE=id`, `APP_FAKER_LOCALE=id_ID`
   - `APP_TIMEZONE=Asia/Makassar` (WITA)
   - Format mata uang Rupiah (`Rp 1.500.000`) dan tanggal Indonesia (`d F Y, H:i`).
 - **Keamanan:**
-  - Proteksi route dengan middleware `auth` dan `role:...`.
+  - Proteksi seluruh route operasional dengan middleware `auth`, serta `role:Superadmin` khusus untuk manajemen user (`users`) dan pengaturan (`settings`) atau sesuai matriks hak akses.
   - Validasi input server-side dengan pesan Bahasa Indonesia serta proteksi mass-assignment (`#[Fillable([...])]`).
-  - Unggahan gambar (foto produk, bukti transfer, foto servis) disimpan di `storage/app/public/...` dan divalidasi tipe serta ukurannya.
+  - Unggahan gambar (foto produk, foto servis) disimpan di `storage/app/public/...` dan divalidasi tipe serta ukurannya.
 - **Seeder Data:** Setiap dari 10 tabel baru wajib memiliki seeder dengan data berbahasa Indonesia yang realistis (merek jam populer seperti Casio, Seiko, Alexandre Christie, Fossil, Citizen; kategori; produk jam beserta harga & stok; pemasok; contoh pembelian; contoh pesanan & item; contoh pembayaran; dan contoh pengajuan servis) agar aplikasi langsung siap diuji setelah `migrate --seed`.
 
 ---
@@ -131,15 +134,13 @@ Aplikasi mengadaptasi sistem autentikasi dan role bawaan **Laravel Nicedash** (`
 #### A. Arsitektur Aplikasi
 Aplikasi dibangun di atas arsitektur **Monolitik MVC (Model-View-Controller)** khas **Laravel 13** dan mengikuti konvensi template **Laravel Nicedash**:
 1. **Lapisan Routing (`routes/web.php`):**
-   - Rute publik/tamu (`guest`): halaman login, registrasi pelanggan, serta halaman katalog depan (opsional dapat diakses sebelum login atau setelah login).
-   - Rute terautentikasi (`auth`): dashboard, keranjang (session), checkout, riwayat pesanan, pengajuan servis, dan manajemen profil.
-   - Rute khusus operasional toko (`role:Superadmin,Admin,Staf Toko`): manajemen master data (merek, kategori, produk, pemasok), pembelian pemasok, pengelolaan pesanan & verifikasi pembayaran, manajemen servis, dan laporan.
-   - Rute khusus manajemen sistem (`role:Superadmin,Admin`): manajemen user (`users`) dan pengaturan aplikasi (`settings`).
-2. **Lapisan Controller & Request Validation:**
-   - Menggunakan Resource Controller (`index`, `create`, `store`, `show`, `edit`, `update`, `destroy`) dengan Route Model Binding, validasi eksplisit `$request->validate()` berbahasa Indonesia, dan penanganan transaksi database (`DB::transaction`) pada proses checkout, pembelian stok, dan verifikasi pembayaran agar perubahan data dan stok selalu konsisten (atomik).
-3. **Lapisan Penyimpanan Session & File:**
-   - Keranjang belanja (`cart`) disimpan di driver session (`SESSION_DRIVER=database` pada tabel `sessions` bawaan Laravel), menyimpan array `[product_id => ['name', 'price', 'qty', 'image']]` sehingga ringan dan tidak menambah tabel baru.
-   - File gambar (produk, bukti transfer, foto servis) disimpan pada disk `public` dan diakses melalui symlink `public/storage`.
+   - Rute tamu (`guest`): halaman login (`AuthController`).
+   - Rute terautentikasi (`auth` — dapat diakses `Superadmin` dan `Admin`): dashboard, profil pribadi, daftar/filter produk, CRUD master data (`brands`, `categories`, `products`, `suppliers`), pembelian (`purchases`), pesanan (`orders`), pembayaran (`payments`), servis (`service_requests`), dan laporan (`reports`).
+   - Rute khusus `Superadmin` (`role:Superadmin`): manajemen user (`UserController`) dan pengaturan aplikasi (`SettingController`).
+2. **Lapisan Controller & Integritas Transaksi:**
+   - Menggunakan Resource Controller (`index`, `create`, `store`, `show`, `edit`, `update`, `destroy`) dengan Route Model Binding, validasi eksplisit `$request->validate()` berbahasa Indonesia, dan penanganan transaksi database (`DB::transaction`) pada proses pembelian stok, pencatatan/pembatalan pesanan, serta pencatatan pembayaran agar data dan stok selalu konsisten.
+3. **Lapisan Penyimpanan File:**
+   - File gambar (foto produk dan foto jam servis) disimpan pada disk `public` (`storage/app/public/...`) dan diakses melalui symlink `public/storage`.
 
 #### B. Struktur Tabel Database
 Aplikasi menggunakan **2 tabel bawaan** (`users` dan `settings`, di luar tabel sistem `sessions`, `cache`, `jobs`) serta **tepat 10 tabel baru** berikut:
@@ -150,13 +151,13 @@ Aplikasi menggunakan **2 tabel bawaan** (`users` dan `settings`, di luar tabel s
    - Relasi: memiliki banyak `products` (`hasMany`).
 
 2. **`categories` (Kategori Jam)**
-   - Menyimpan pengelompokan jenis jam tangan (misal: Analog, Digital, Chronograph, Smartwatch).
+   - Menyimpan pengelompokan jenis jam tangan (Analog, Digital, Chronograph, Smartwatch, Klasik).
    - Kolom utama: `id`, `name` (unik), `slug` (unik), `description` (nullable), `timestamps`.
    - Relasi: memiliki banyak `products` (`hasMany`).
 
 3. **`products` (Produk Jam Tangan)**
    - Menyimpan informasi detail jam tangan dan stok tersedia.
-   - Kolom utama: `id`, `brand_id` (FK -> `brands.id`), `category_id` (FK -> `categories.id`), `sku` (unik), `name`, `slug` (unik), `description` (text, nullable), `purchase_price` (integer/unsignedBigInteger, harga beli/modal), `selling_price` (integer/unsignedBigInteger, harga jual), `stock` (integer, default `0`), `min_stock` (integer, default `5`), `image` (nullable), `is_active` (boolean, default `true`), `timestamps`.
+   - Kolom utama: `id`, `brand_id` (FK -> `brands.id`), `category_id` (FK -> `categories.id`), `sku` (unik), `name`, `slug` (unik), `description` (text, nullable), `purchase_price` (unsignedBigInteger), `selling_price` (unsignedBigInteger), `stock` (unsignedInteger, default `0`), `min_stock` (unsignedInteger, default `5`), `image` (nullable), `is_active` (boolean, default `true`), `timestamps`.
    - Relasi: `belongsTo` `Brand` dan `Category`; `hasMany` `PurchaseItem` dan `OrderItem`.
 
 4. **`suppliers` (Pemasok)**
@@ -165,34 +166,34 @@ Aplikasi menggunakan **2 tabel bawaan** (`users` dan `settings`, di luar tabel s
    - Relasi: memiliki banyak `purchases` (`hasMany`).
 
 5. **`purchases` (Pembelian Stok dari Pemasok)**
-   - Menyimpan header transaksi pembelian/kulakan stok dari pemasok.
-   - Kolom utama: `id`, `purchase_code` (unik, misal `PO-20261230-001`), `supplier_id` (FK -> `suppliers.id`), `user_id` (FK -> `users.id`, staf/admin yang mencatat), `purchase_date` (date), `total_amount` (unsignedBigInteger), `status` (string/enum: `draft`, `selesai`, `dibatalkan`), `notes` (text, nullable), `timestamps`.
+   - Menyimpan header transaksi pembelian stok dari pemasok. Pembelian berstatus `selesai` tidak boleh diubah atau dihapus.
+   - Kolom utama: `id`, `purchase_code` (unik, misal `PO-20261230-001`), `supplier_id` (FK -> `suppliers.id`), `user_id` (FK -> `users.id`, petugas yang mencatat), `purchase_date` (date), `total_amount` (unsignedBigInteger), `status` (string/enum: `draft`, `selesai`, `dibatalkan`), `notes` (text, nullable), `timestamps`.
    - Relasi: `belongsTo` `Supplier` dan `User`; `hasMany` `PurchaseItem`.
 
 6. **`purchase_items` (Detail Item Pembelian)**
    - Menyimpan rincian produk yang dibeli pada setiap transaksi pembelian.
-   - Kolom utama: `id`, `purchase_id` (FK -> `purchases.id`, cascade on delete), `product_id` (FK -> `products.id`), `qty` (integer), `unit_price` (unsignedBigInteger), `subtotal` (unsignedBigInteger), `timestamps`.
+   - Kolom utama: `id`, `purchase_id` (FK -> `purchases.id`, cascade on delete), `product_id` (FK -> `products.id`), `qty` (unsignedInteger), `unit_price` (unsignedBigInteger), `subtotal` (unsignedBigInteger), `timestamps`.
    - Relasi: `belongsTo` `Purchase` dan `Product`.
 
-7. **`orders` (Pesanan Pelanggan)**
-   - Menyimpan header transaksi pemesanan jam oleh pelanggan.
-   - Kolom utama: `id`, `order_code` (unik, misal `ORD-20261230-001`), `user_id` (FK -> `users.id`, pelanggan), `order_date` (datetime), `total_amount` (unsignedBigInteger), `status` (string/enum: `menunggu_pembayaran`, `menunggu_verifikasi`, `diproses`, `dikirim`, `selesai`, `dibatalkan`), `shipping_address` (text), `phone`, `notes` (text, nullable), `timestamps`.
-   - Relasi: `belongsTo` `User`; `hasMany` `OrderItem`; `hasOne` / `hasMany` `Payment`.
+7. **`orders` (Pesanan di Toko)**
+   - Menyimpan header transaksi pesanan pelanggan yang dicatat oleh petugas di toko.
+   - Kolom utama: `id`, `order_code` (unik, misal `ORD-20261230-001`), `user_id` (FK -> `users.id`, petugas yang mencatat), `customer_name` (string), `phone` (string), `order_date` (datetime), `total_amount` (unsignedBigInteger), `status` (string/enum: `menunggu_pembayaran`, `selesai`, `dibatalkan`), `notes` (text, nullable), `timestamps`.
+   - Relasi: `belongsTo` `User` (petugas); `hasMany` `OrderItem` dan `Payment`.
 
 8. **`order_items` (Detail Item Pesanan)**
-   - Menyimpan rincian produk jam yang dipesan dalam satu order (menyimpan snapshot harga saat beli agar perubahan harga produk di masa depan tidak mengubah histori transaksi).
-   - Kolom utama: `id`, `order_id` (FK -> `orders.id`, cascade on delete), `product_id` (FK -> `products.id`), `qty` (integer), `unit_price` (unsignedBigInteger), `subtotal` (unsignedBigInteger), `timestamps`.
+   - Menyimpan rincian produk jam yang dipesan dalam satu order (menyimpan snapshot `unit_price` saat transaksi).
+   - Kolom utama: `id`, `order_id` (FK -> `orders.id`, cascade on delete), `product_id` (FK -> `products.id`), `qty` (unsignedInteger), `unit_price` (unsignedBigInteger), `subtotal` (unsignedBigInteger), `timestamps`.
    - Relasi: `belongsTo` `Order` dan `Product`.
 
 9. **`payments` (Pembayaran Pesanan)**
-   - Menyimpan data pembayaran transfer bank dan bukti unggahan pelanggan serta status verifikasinya.
-   - Kolom utama: `id`, `order_id` (FK -> `orders.id`, cascade on delete), `bank_name` (bank pengirim/tujuan), `account_name` (nama pemilik rekening pengirim), `amount` (unsignedBigInteger), `payment_date` (datetime), `proof_image` (path file bukti transfer), `status` (string/enum: `menunggu_verifikasi`, `diterima`, `ditolak`), `verified_by` (FK -> `users.id`, nullable), `verified_at` (datetime, nullable), `notes` (text, nullable, alasan penolakan/catatan verifikasi), `timestamps`.
-   - Relasi: `belongsTo` `Order` dan `User` (verifier).
+   - Menyimpan catatan pembayaran pesanan (tunai atau transfer) yang diinput oleh petugas. Jika total pembayaran lunas, status `orders` otomatis menjadi `selesai`.
+   - Kolom utama: `id`, `order_id` (FK -> `orders.id`, cascade on delete), `user_id` (FK -> `users.id`, petugas yang mencatat), `payment_method` (string/enum: `tunai`, `transfer`), `amount` (unsignedBigInteger), `payment_date` (datetime), `notes` (text, nullable), `timestamps`.
+   - Relasi: `belongsTo` `Order` dan `User` (petugas).
 
 10. **`service_requests` (Pengajuan Servis Jam)**
-    - Menyimpan data permohonan servis jam tangan dari pelanggan beserta estimasi dan status pengerjaannya.
-    - Kolom utama: `id`, `service_code` (unik, misal `SRV-20261230-001`), `user_id` (FK -> `users.id`, pelanggan), `handled_by` (FK -> `users.id`, nullable, staf/admin yang menangani), `watch_brand` (string, merek/tipe jam), `complaint` (text, keluhan kerusakan), `phone`, `photo` (nullable, foto jam), `estimated_cost` (unsignedBigInteger, nullable), `estimated_completion_date` (date, nullable), `status` (string/enum: `diajukan`, `diperiksa`, `dikerjakan`, `selesai`, `diambil`, `dibatalkan`), `technician_notes` (text, nullable), `timestamps`.
-    - Relasi: `belongsTo` `User` (pelanggan) dan `User` (handler/teknisi).
+    - Menyimpan data servis jam tangan pelanggan yang dicatat oleh petugas di toko beserta estimasi dan status pengerjaannya.
+    - Kolom utama: `id`, `service_code` (unik, misal `SRV-20261230-001`), `user_id` (FK -> `users.id`, petugas yang mencatat), `customer_name` (string), `phone` (string), `watch_brand` (string, merek/tipe jam), `complaint` (text, keluhan kerusakan), `photo` (nullable, foto jam), `estimated_cost` (unsignedBigInteger, nullable), `estimated_completion_date` (date, nullable), `status` (string/enum: `diajukan`, `diperiksa`, `dikerjakan`, `selesai`, `diambil`, `dibatalkan`), `technician_notes` (text, nullable), `timestamps`.
+    - Relasi: `belongsTo` `User` (petugas yang mencatat).
 
 ---
 
@@ -203,10 +204,9 @@ Diagram berikut menggambarkan hubungan antara tabel bawaan (`users`, `settings`)
 ```mermaid
 erDiagram
     users ||--o{ purchases : "mencatat"
-    users ||--o{ orders : "membuat"
-    users ||--o{ payments : "memverifikasi"
-    users ||--o{ service_requests : "mengajukan"
-    users ||--o{ service_requests : "menangani"
+    users ||--o{ orders : "mencatat"
+    users ||--o{ payments : "mencatat"
+    users ||--o{ service_requests : "mencatat"
 
     brands ||--o{ products : "memiliki"
     categories ||--o{ products : "mengelompokkan"
@@ -225,7 +225,7 @@ erDiagram
         string email UK
         string password
         string avatar
-        string role
+        enum role
         timestamps created_at_updated_at
     }
 
@@ -309,11 +309,11 @@ erDiagram
         bigint id PK
         string order_code UK
         bigint user_id FK
+        string customer_name
+        string phone
         datetime order_date
         bigint total_amount
         string status
-        text shipping_address
-        string phone
         text notes
         timestamps created_at_updated_at
     }
@@ -331,14 +331,10 @@ erDiagram
     payments {
         bigint id PK
         bigint order_id FK
-        string bank_name
-        string account_name
+        bigint user_id FK
+        string payment_method
         bigint amount
         datetime payment_date
-        string proof_image
-        string status
-        bigint verified_by FK
-        datetime verified_at
         text notes
         timestamps created_at_updated_at
     }
@@ -347,10 +343,10 @@ erDiagram
         bigint id PK
         string service_code UK
         bigint user_id FK
-        bigint handled_by FK
+        string customer_name
+        string phone
         string watch_brand
         text complaint
-        string phone
         string photo
         bigint estimated_cost
         date estimated_completion_date
@@ -364,18 +360,15 @@ erDiagram
 
 ## 6. Rencana Implementasi Bertahap (Roadmap Singkat)
 
-1. **Tahap 1 — Fondasi Data & Role:**
-   - Penyesuaian role `users` (`Admin`, `Staf Toko`, `Pelanggan`, `Superadmin`) dan form registrasi pelanggan.
+1. **Tahap 1 — Penyesuaian Akses Role & Fondasi Data:**
+   - Memastikan pembagian hak akses `Superadmin` dan `Admin` pada `routes/web.php` dan menu sidebar sesuai role bawaan template.
    - Pembuatan 10 migration, 10 model (`#[Fillable([...])]` + relasi), serta seeder realistis untuk seluruh tabel.
 2. **Tahap 2 — Master Data & Pembelian Pemasok:**
-   - Modul CRUD `brands`, `categories`, `products`, dan `suppliers` sesuai standar `rule.MD`.
-   - Modul `purchases` beserta penambahan stok otomatis pada `products`.
-3. **Tahap 3 — Katalog, Keranjang Session, & Pemesanan:**
-   - Halaman katalog jam (filter merek, kategori, pencarian) dan detail jam.
-   - Keranjang belanja berbasis Session, proses Checkout (`orders` + `order_items`), dan pengurangan stok.
-4. **Tahap 4 — Pembayaran & Pengajuan Servis:**
-   - Unggah bukti transfer (`payments`) oleh pelanggan dan verifikasi oleh Admin/Staf Toko.
-   - Modul pengajuan dan pembaruan status servis (`service_requests`).
-5. **Tahap 5 — Laporan & Pengujian Akhir:**
-   - Halaman laporan penjualan & pembelian dengan filter tanggal + tampilan cetak.
-   - Pembaruan widget ringkasan pada Dashboard dan verifikasi akhir seluruh alur pengguna.
+   - Modul CRUD `brands`, `categories`, `products` (termasuk filter merek/kategori dan indikator stok menipis), dan `suppliers` sesuai standar `rule.MD`.
+   - Modul `purchases` (`purchase_items`) beserta penambahan stok otomatis dan penguncian data berstatus `selesai`.
+3. **Tahap 3 — Pencatatan Pesanan & Pembayaran di Toko:**
+   - Modul pencatatan `orders` & `order_items` (validasi stok tidak minus, pengurangan stok saat simpan, pengembalian stok satu kali saat dibatalkan).
+   - Modul pencatatan `payments` (`tunai`/`transfer`) yang otomatis mengubah status pesanan menjadi `selesai` jika sudah lunas.
+4. **Tahap 4 — Pencatatan Servis, Laporan, & Dashboard:**
+   - Modul `service_requests` untuk mencatat pengajuan servis dan memperbarui status pengerjaan.
+   - Modul Laporan Penjualan dan Laporan Pembelian dengan filter periode + tampilan cetak, serta pembaruan ringkasan statistik pada Dashboard.
