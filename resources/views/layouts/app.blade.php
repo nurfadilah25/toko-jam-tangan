@@ -202,6 +202,14 @@
                                     <span>Pembelian</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('order.index') }}"
+                                    class="nav-link-item {{ request()->routeIs('order.*') ? 'active' : '' }}"
+                                    data-nav="Pesanan">
+                                    <i class="fa-solid fa-receipt"></i>
+                                    <span>Pesanan</span>
+                                </a>
+                            </li>
                         @endif
                         @if (auth()->user()?->role === 'Superadmin')
                             <li>
