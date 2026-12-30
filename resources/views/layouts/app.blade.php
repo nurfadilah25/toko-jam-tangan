@@ -161,6 +161,16 @@
                                 <span>Dashboard</span>
                             </a>
                         </li>
+                        @if (in_array(auth()->user()?->role, ['Superadmin', 'Admin'], true))
+                            <li>
+                                <a href="{{ route('brand.index') }}"
+                                    class="nav-link-item {{ request()->routeIs('brand.*') ? 'active' : '' }}"
+                                    data-nav="Merek">
+                                    <i class="fa-solid fa-tags"></i>
+                                    <span>Merek</span>
+                                </a>
+                            </li>
+                        @endif
                         @if (auth()->user()?->role === 'Superadmin')
                             <li>
                                 <a href="{{ route('setting.index') }}"
