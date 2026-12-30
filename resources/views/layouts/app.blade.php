@@ -210,6 +210,14 @@
                                     <span>Pesanan</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('payment.index') }}"
+                                    class="nav-link-item {{ request()->routeIs('payment.*') ? 'active' : '' }}"
+                                    data-nav="Pembayaran">
+                                    <i class="fa-solid fa-money-bill-wave"></i>
+                                    <span>Pembayaran</span>
+                                </a>
+                            </li>
                         @endif
                         @if (auth()->user()?->role === 'Superadmin')
                             <li>

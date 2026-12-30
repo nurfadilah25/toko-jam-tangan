@@ -6,8 +6,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 #[Fillable([
     'order_code',
@@ -51,11 +49,18 @@ class Order extends Model
     }
 
     /**
+     * Get the payments for the order.
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /**
      * Determine whether any payments have been recorded for this order.
      */
     public function hasPayments(): bool
     {
-        return Schema::hasTable('payments')
-            && DB::table('payments')->where('order_id', $this->id)->exists();
+        return $this->payments()->exists();
     }
 }

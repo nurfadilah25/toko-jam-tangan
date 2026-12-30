@@ -5,6 +5,7 @@ use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\SettingController;
@@ -32,6 +33,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('/purchase', PurchaseController::class);
         Route::resource('/order', OrderController::class)->only(['index', 'create', 'store', 'show']);
         Route::patch('/order/{order}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
+        Route::resource('/payment', PaymentController::class)->only(['index', 'create', 'store', 'show']);
     });
 
     Route::middleware('role:Superadmin')->group(function () {
