@@ -81,6 +81,9 @@ Gunakan 7 method resource standar (`index`, `create`, `store`, `show`, `edit`, `
 5. **Flash Message**:
    - Gunakan `->with('success', '...')` atau `->with('error', '...')`.
    - Notifikasi SweetAlert2 sudah otomatis ditangani secara global di `resources/views/layouts/app.blade.php`.
+6. **Transaksi Database (`DB::transaction`)**:
+   - Operasi yang melibatkan beberapa tabel atau perubahan stok/status secara atomik — khususnya pada modul **Pembelian (`purchases` & `purchase_items`)**, **Pesanan (`orders` & `order_items`)**, dan **Pembayaran (`payments`)** — **wajib** dibungkus dalam `DB::transaction(function () { ... })` di dalam blok `try { ... } catch (Throwable $e)`.
+   - Gunakan `lockForUpdate()` saat membaca/memperbarui stok produk di dalam transaksi untuk mencegah *race condition* dan memastikan stok tidak pernah bernilai minus.
 
 ### Pola Contoh Controller
 ```php
