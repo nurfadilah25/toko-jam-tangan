@@ -179,6 +179,14 @@
                                 </a>
                             </li>
                             <li>
+                                <a href="{{ route('product.index') }}"
+                                    class="nav-link-item {{ request()->routeIs('product.*') ? 'active' : '' }}"
+                                    data-nav="Produk">
+                                    <i class="fa-solid fa-clock"></i>
+                                    <span>Produk</span>
+                                </a>
+                            </li>
+                            <li>
                                 <a href="{{ route('supplier.index') }}"
                                     class="nav-link-item {{ request()->routeIs('supplier.*') ? 'active' : '' }}"
                                     data-nav="Pemasok">
