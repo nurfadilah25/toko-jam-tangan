@@ -194,6 +194,14 @@
                                     <span>Pemasok</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('purchase.index') }}"
+                                    class="nav-link-item {{ request()->routeIs('purchase.*') ? 'active' : '' }}"
+                                    data-nav="Pembelian">
+                                    <i class="fa-solid fa-cart-flatbed"></i>
+                                    <span>Pembelian</span>
+                                </a>
+                            </li>
                         @endif
                         @if (auth()->user()?->role === 'Superadmin')
                             <li>

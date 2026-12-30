@@ -5,6 +5,7 @@ use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
@@ -27,6 +28,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('/category', CategoryController::class);
         Route::resource('/product', ProductController::class);
         Route::resource('/supplier', SupplierController::class);
+        Route::resource('/purchase', PurchaseController::class);
     });
 
     Route::middleware('role:Superadmin')->group(function () {
